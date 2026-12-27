@@ -34,6 +34,16 @@ export async function POST(request: Request) {
     return error("time must be written as HH:MM (24-hour)", 400);
   }
 
+  // "Today" in Lebanon, as YYYY-MM-DD, so the two strings can be compared.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date());
+  if (date < today) {
+    return error("date can't be in the past", 400);
+  }
+
+  if (patient.length > 100 || service.length > 100) {
+    return error("patient and service must be 100 characters or fewer", 400);
+  }
+
   if (isSlotTaken(date, time)) {
     return error("That slot is already taken", 409);
   }

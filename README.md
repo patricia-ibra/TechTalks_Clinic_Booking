@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clinic Booking API
 
-## Getting Started
+A REST API for Dr. Rana's dental clinic in Jounieh. It stops two patients from getting the same appointment slot.
 
-First, run the development server:
+Built with Next.js 16 and TypeScript for TechTalks Session 10.
+
+## Run it
+
+You need Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The API is then at `http://localhost:3000/api/appointments`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+There is no database. The data lives in memory (`lib/appointments.ts`) and resets when the app restarts.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Endpoints
 
-## Learn More
+| Method | Path | What it does | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/appointments` | List all appointments | 200 | |
+| POST | `/api/appointments` | Book a new one | 201 | 400, 409 |
+| GET | `/api/appointments/[id]` | Show one | 200 | 404 |
+| PATCH | `/api/appointments/[id]` | Change the status | 200 | 400, 404, 409 |
+| DELETE | `/api/appointments/[id]` | Remove it | 204 | 404 |
 
-To learn more about Next.js, take a look at the following resources:
+- **400:** a field is missing or invalid
+- **404:** the ID doesn't exist
+- **409:** the slot is already taken
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Examples
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Book an appointment (POST body):
 
-## Deploy on Vercel
+```json
+{ "patient": "Karim", "service": "Filling", "date": "2027-01-05", "time": "11:00" }
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Change a status (PATCH body):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```json
+{ "status": "confirmed" }
+```
+
+## Booking rules
+
+- A slot is taken when another appointment that isn't cancelled has the same date and time.
+- Reviving a cancelled appointment returns 409 if someone else has taken its slot.
+- `date` is written `YYYY-MM-DD` and can't be before today (Lebanon time).
+- `time` is written `HH:MM`, 24-hour.
+- `patient` and `service` are required, up to 100 characters each.
+- The server sets `id` and `status`. New appointments start as `pending`.
+
+## Limitations
+
+- Only exact start times clash. Appointments have no length, so 10:00 and 10:15 are both accepted.
+- A time earlier today is still accepted.
+- There is no login, so anyone who can reach the API can view, change or delete bookings.
