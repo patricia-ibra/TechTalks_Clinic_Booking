@@ -34,10 +34,17 @@ export async function POST(request: Request) {
     return error("time must be written as HH:MM (24-hour)", 400);
   }
 
-  // "Today" in Lebanon, as YYYY-MM-DD, so the two strings can be compared.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date());
-  if (date < today) {
-    return error("date can't be in the past", 400);
+  // The current date and time in Lebanon, written like our fields so they compare as text.
+  const [today, now] = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Beirut",
+    dateStyle: "short",
+    timeStyle: "short",
+  })
+    .format(new Date())
+    .split(" ");
+
+  if (date < today || (date === today && time < now)) {
+    return error("date and time can't be in the past", 400);
   }
 
   if (patient.length > 100 || service.length > 100) {

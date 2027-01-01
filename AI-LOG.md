@@ -16,7 +16,7 @@ How I used AI (Claude) to build the clinic booking API.
 
 **How it was found:** at the "Break" step, by sending awkward requests to the API.
 
-**The fix:** POST now compares the booking date with today's date in Lebanon and returns 400 for an earlier day.
+**The fix:** POST now compares the booking date with today's date in Lebanon and returns 400 for an earlier day.It also rejects a time that has already passed today.
 
 **What I did: I replaced `app/api/appointments/route.ts` with the updated version that rejects past dates, then ran `npm run build` to check it.
 

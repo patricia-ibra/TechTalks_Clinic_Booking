@@ -51,8 +51,9 @@ Change a status (PATCH body):
 
 - Every visit takes 30 minutes. A slot is taken when an appointment on the same date, that isn't cancelled, starts less than 30 minutes before or after it. So after 10:00, the next free start is 10:30.
 - Reviving a cancelled appointment returns 409 if someone else has taken its slot.
-- `date` is written `YYYY-MM-DD` and can't be before today (Lebanon time).
+- `date` is written `YYYY-MM-DD`.
 - `time` is written `HH:MM`, 24-hour.
+- A booking can't be in the past, including an earlier time today (Lebanon time).
 - `patient` and `service` are required, up to 100 characters each.
 - The server sets `id` and `status`. New appointments start as `pending`.
 
@@ -68,5 +69,4 @@ Maya is booked on 2027-01-05 at 10:00. A new booking on the same day gets:
 ## Limitations
 
 - Every visit is 30 minutes, whatever the service.
-- A time earlier today is still accepted.
 - There is no login, so anyone who can reach the API can view, change or delete bookings.
