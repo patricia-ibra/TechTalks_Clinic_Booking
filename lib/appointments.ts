@@ -41,10 +41,21 @@ const clinic = (globalStore.clinic ??= {
 
 export const appointments = clinic.appointments;
 
-// A slot is taken if a booking that isn't cancelled has the same date and time.
+const VISIT_MINUTES = 30;
+
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+// A slot is taken if a booking that isn't cancelled, on the same date,
+// starts less than 30 minutes before or after this one.
 export function isSlotTaken(date: string, time: string): boolean {
   return appointments.some(
-    (a) => a.date === date && a.time === time && a.status !== "cancelled",
+    (a) =>
+      a.date === date &&
+      a.status !== "cancelled" &&
+      Math.abs(toMinutes(a.time) - toMinutes(time)) < VISIT_MINUTES,
   );
 }
 

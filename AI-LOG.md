@@ -24,7 +24,7 @@ How I used AI (Claude) to build the clinic booking API.
 
 When a POST arrives, the API first checks that the body is valid JSON and checks each field: patient, service, date and time. If a field is missing it returns 400, and a wrongly written date or time also gives 400. Finally it checks whether the slot is already taken. If it is taken it returns 409, and if it is available it returns 201 Created.
 
-A slot is taken if the date and time match. For example, if two patients want an appointment on 2027-01-05 at 10:00, the second one gets 409 because the slot is taken by the first.
+A slot is taken if another appointment on the same date starts less than 30 minutes before or after. For example, if someone is booked on 2027-01-05 at 10:00, a request for 10:15 gets 409, but 10:30 gets 201. Cancelled bookings are ignored.
 
 What I did : Cancelled bookings are ignored, so if the 10:00 appointment was cancelled, a new patient can book that time and gets 201.
 
